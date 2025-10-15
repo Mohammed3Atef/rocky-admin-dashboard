@@ -33,6 +33,9 @@ export default function DashboardPage() {
       (p) => p.status === "PUBLISHED"
     ).length;
     const totalSales = loadedProducts.reduce((sum, p) => sum + p.totalSales, 0);
+    console.log(loadedProducts);
+    console.log(loadedProducts);
+    console.log(loadedProducts);
     const totalRevenue = loadedProducts.reduce(
       (sum, p) => sum + parseFloat(p.basePrice) * p.totalSales,
       0
