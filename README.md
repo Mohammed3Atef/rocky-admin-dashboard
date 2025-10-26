@@ -1,180 +1,205 @@
 # Rocky Admin Dashboard
 
-A full-featured WordPress-style admin dashboard for e-commerce platform built with Next.js 14, TypeScript, Tailwind CSS, React Hook Form, and Zod.
-
-## Features
-
-- 🎨 **WordPress-like UI**: Familiar admin interface with collapsible sidebar, top header, and responsive design
-- 🛍️ **Complete Product Management**: Support for SIMPLE, VARIABLE, SUBSCRIPTION, and VARIABLE_SUBSCRIPTION products
-- 💰 **Multi-Currency**: CAD/USD support with per-currency pricing
-- 📦 **Variants & Subscriptions**: Complex product variants with subscription options (monthly/quarterly)
-- 🖼️ **Media Management**: Image upload with S3-compatible URL simulation
-- 📊 **Categories & Metadata**: Flexible categorization and custom metadata
-- ✅ **Form Validation**: Robust validation with Zod schemas
-- 💾 **LocalStorage Persistence**: Client-side data storage (no backend required)
-- 🌓 **Dark Mode**: Theme toggle with next-themes
-- 📤 **Export/Import**: JSON export for WooCommerce migration with id_mapping
-- 🎯 **Performance**: Lighthouse score >=90 target
+Production-ready Next.js admin dashboard connected to the Rocky API.
 
 ## Tech Stack
 
 - **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Forms**: React Hook Form
-- **Validation**: Zod
-- **Icons**: Heroicons
-- **Notifications**: React Hot Toast
-- **Code Highlighting**: React Syntax Highlighter
-- **Theme**: next-themes
+- **Language**: JavaScript + JSX
+- **Styling**: TailwindCSS
+- **State Management**: TanStack Query (React Query)
+- **Drag & Drop**: @dnd-kit
+- **Animations**: Framer Motion
+- **HTTP Client**: Axios
+
+## Project Structure
+
+```
+/app
+  /dashboard            # Dashboard pages
+    layout.jsx         # Dashboard shell
+    page.jsx           # Dashboard home
+    /products          # Products module (list, add, edit)
+    /orders            # Orders module (list, detail)
+    /posts             # Posts module (list, add, edit)
+    /categories        # Categories management
+    /settings          # Settings & profile
+/components
+  /ui                  # Reusable UI components
+  /layout              # Layout components (Sidebar, Topbar)
+/hooks
+  /api                 # React Query API hooks
+  queryKeys.js         # Query key factory
+  usePagination.js     # Pagination hook
+  useFilters.js        # Filters hook
+  useDebounce.js       # Debounce hook
+/lib                   # Utilities and API client
+/providers             # Context providers
+/types                 # Generated API types
+```
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or yarn
+- Node.js 18+ installed
+- Access to Rocky API
 
 ### Installation
 
-```bash
-# Install dependencies
-npm install
+1. **Install dependencies**:
 
-# Run development server
+```bash
+npm install
+```
+
+2. **Environment Variables (Optional)**:
+
+   The app uses default API URLs, but you can override them by creating `.env.local`:
+
+```env
+# IMPORTANT: Do NOT include /api at the end of NEXT_PUBLIC_API_BASE
+NEXT_PUBLIC_API_BASE=https://rocky-be-production.up.railway.app
+NEXT_PUBLIC_API_DOCS_URL=https://rocky-be-production.up.railway.app/api/docs
+```
+
+> **Note**: If you don't create `.env.local`, the app will use the default configuration from `lib/config.js`
+
+3. **Run the development server**:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
+4. **Open your browser**:
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-The app will redirect to `/admin/dashboard` automatically.
+## Available Scripts
 
-### Build for Production
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run gen:api` - Regenerate API types from OpenAPI spec (will be set up in STEP 2)
+
+## Development Workflow
+
+### Generating API Types
+
+After the API client is set up in STEP 2, run:
 
 ```bash
-npm run build
-npm start
+npm run gen:api
 ```
 
-## Project Structure
+This will fetch the latest OpenAPI spec and generate:
 
-```
-rocky-admin-dashboard/
-├── app/
-│   ├── admin/
-│   │   ├── layout.tsx          # Admin layout (sidebar + header)
-│   │   ├── dashboard/          # Dashboard page
-│   │   ├── products/           # Product list, add, edit
-│   │   ├── categories/         # Categories management
-│   │   ├── media/              # Media library
-│   │   └── settings/           # Settings page
-│   ├── layout.tsx              # Root layout with providers
-│   ├── page.tsx                # Home (redirects to admin)
-│   └── globals.css             # Global styles
-├── components/
-│   ├── admin/
-│   │   └── products/           # Product-specific components
-│   │       ├── ProductForm.tsx
-│   │       ├── GeneralTab.tsx
-│   │       ├── DataTab.tsx
-│   │       └── ...
-│   └── shared/                 # Reusable components
-│       ├── Sidebar.tsx
-│       ├── Header.tsx
-│       ├── Button.tsx
-│       ├── Card.tsx
-│       └── ...
-├── lib/
-│   ├── types.ts                # TypeScript interfaces
-│   ├── schemas.ts              # Zod validation schemas
-│   ├── storage.ts              # LocalStorage helpers
-│   ├── generateId.ts           # ID/slug generation
-│   └── utils.ts                # Utility functions
-└── hooks/
-    ├── useLocalStorage.ts      # LocalStorage hook
-    └── useProductForm.ts       # Product form hook
-```
+- `/types/openapi.js` - Type definitions
+- `/lib/apiClientGenerated.js` - API client
 
-## Key Features
+### Color Palette
 
-### Product Types
+The dashboard uses a WordPress-inspired color scheme:
 
-- **SIMPLE**: Basic product with single price
-- **VARIABLE**: Product with variations (size, color, etc.)
-- **SUBSCRIPTION**: Recurring subscription product
-- **VARIABLE_SUBSCRIPTION**: Variable product with subscription options
+- Background: `#F5F6F8`
+- Sidebar: `#23282D`
+- Highlight: `#2271B1`
+- White cards with subtle shadows
 
-### Subscription Support
+Access via Tailwind classes:
 
-Products can have subscription variants with:
+- `bg-admin-bg`
+- `bg-admin-sidebar`
+- `bg-admin-highlight`
+- `text-admin-text`
 
-- Period: MONTH, YEAR
-- Interval: 1, 3, 6, 12
-- Sign-up fee
-- Trial period (optional)
+### Dashboard Widgets
 
-### Multi-Currency
+The dashboard supports customizable widgets with drag-and-drop functionality:
 
-All prices support CAD and USD currencies. Currency selector in forms affects displayed prices.
+- **Reorder**: Drag widgets to change their position
+- **Show/Hide**: Toggle widget visibility via settings
+- **Persistence**: Layout preferences saved to localStorage
+- **Built-in Widgets**: Stats, Recent Orders, Quick Actions, Recent Products
 
-### Data Export
+To customize: Click the "Customize" button on the dashboard.
 
-Export products as JSON with:
+### Authentication
 
-- Complete product data matching Prisma schema
-- Pagination metadata
-- ID mapping table for WooCommerce migration
-- Normalized attributes and variants
+Complete authentication system with:
 
-### WordPress-like UX
+- **Login**: Email and password authentication
+- **Registration**: New user account creation with validation
+- **Forgot Password**: Password reset request flow
+- **Protected Routes**: Automatic redirect for unauthenticated users
+- **Token Management**: JWT tokens with automatic refresh
+- **Error Handling**: Toast notifications for auth errors
+- **Error Boundaries**: Graceful error recovery
 
-- Collapsible sidebar navigation
-- Top header with search and user dropdown
-- Tabbed product forms
-- Toast notifications for actions
-- Responsive mobile design
-- Dark mode support
+Authentication pages:
 
-## Data Model
+- `/login` - Sign in page
+- `/register` - Account creation
+- `/forgot-password` - Password reset request
 
-Products follow this structure:
+### Responsive Design & Performance
 
-- **Product**: Core product data (name, slug, type, pricing, etc.)
-- **Images**: Multiple images with S3-compatible URLs
-- **Attributes**: Product attributes with options and variants
-- **Variants**: Individual SKUs with pricing and subscription details
-- **Categories**: Product categorization
-- **Metadata**: Custom key-value pairs
+Production-ready features for optimal user experience:
 
-## LocalStorage Keys
+**Loading States:**
 
-- `rocky_products`: Array of all products
-- `rocky_categories`: Array of categories
-- `rocky_settings`: Global settings (currency, theme, etc.)
+- Skeleton loaders for all major components
+- Global loading indicator
+- Smooth transitions and animations
 
-## Development Notes
+**Mobile Optimization:**
 
-- All forms use React Hook Form with Zod validation
-- IDs are generated using UUID v4
-- Slugs are auto-generated from names (slugify)
-- Images simulate S3 URLs (can be replaced with real upload)
-- No real backend - ready for NestJS integration later
+- Fully responsive design (mobile-first)
+- Touch-friendly interfaces
+- Collapsible sidebar for mobile
+- Optimized layouts for all screen sizes
 
-## Future Enhancements
+**Performance:**
 
-- Real backend integration (NestJS API)
-- Stripe payment integration
-- Customer management
-- Order processing
-- Analytics dashboard
-- Email templates
-- Multi-site support
-- Role-based access control (RBAC)
+- Debounce and throttle utilities
+- Lazy loading with Intersection Observer
+- Memoization for expensive operations
+- Performance monitoring utilities
+
+**Accessibility (a11y):**
+
+- ARIA labels and roles throughout
+- Keyboard navigation support
+- Focus management and traps
+- Screen reader announcements
+- Skip to content links
+- Color contrast compliance
+
+**UX Enhancements:**
+
+- Toast notifications system
+- Error boundaries with recovery
+- 404 page with navigation
+- Loading states for all async operations
+- Empty states with helpful actions
+
+## Features (By Step)
+
+- ✅ **STEP 1**: Project scaffold & dependencies
+- ✅ **STEP 2**: OpenAPI types generation
+- ✅ **STEP 3**: API wrapper & auth
+- ✅ **STEP 4**: Layout components (Sidebar, Topbar)
+- ✅ **STEP 5**: UI component library
+- ✅ **STEP 6**: React Query hooks
+- ✅ **STEP 7**: Module pages & forms
+- ✅ **STEP 8**: Drag & drop widgets
+- ✅ **STEP 9**: Auth flows & protection
+- ✅ **STEP 10**: Responsive design & polish
+
+## Contributing
+
+This project follows a step-by-step implementation approach. Each step builds on the previous one.
 
 ## License
 
-Private - Part of Rocky E-commerce Platform
-
-## Support
-
-For questions or issues, contact the development team.
+Private - All rights reserved

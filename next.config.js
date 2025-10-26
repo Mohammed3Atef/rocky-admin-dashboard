@@ -1,7 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  reactStrictMode: true,
   images: {
-    domains: ["mycdn.myrocky.ca"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+    ],
+  },
+  // Disable static page generation for client-heavy pages
+  experimental: {
+    missingSuspenseWithCSRBailout: false,
   },
 };
 
